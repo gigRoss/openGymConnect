@@ -78,6 +78,13 @@ android {
             isDefault = true
             buildConfigField "String", "CHANNEL", '"sideload"'
             buildConfigField "boolean", "BACKGROUND_LOCATION", "true"
+            // openGym Connect, this fork's own APK (scripts/connect/release.sh): another id and name,
+            // so it sits next to the official app, which is signed with a key we do not have.
+            if (project.hasProperty('connectVersionName')) {
+                applicationIdSuffix ".connect"
+                versionName project.property('connectVersionName')
+                versionCode project.property('connectVersionCode').toInteger()
+            }
         }
         play {
             dimension = "channel"
@@ -108,6 +115,7 @@ android {
         play.java.srcDirs += ['src/gms/java', 'src/ciq/java']
         // openGym Offline answers "no watch, no Garmin, no packs, no updater" like F-Droid.
         offline.java.srcDirs += ['src/fdroid/java']
+        if (project.hasProperty('connectVersionName')) sideload.res.srcDirs += ['src/connect/res']
     }
     // Plan B for Google Play's background-location review (docs/APP_STORES.md): with
     // -PplayWithoutBackgroundLocation the Play build leaves out ACCESS_BACKGROUND_LOCATION, so no

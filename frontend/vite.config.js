@@ -104,7 +104,9 @@ const flavor = {
 // number, so the one question a bug report turns on, "which build were you running?", had no
 // answer from inside the app. Unset (the ordinary case, and every upstream build) it changes
 // nothing: the string is exactly package.json's version.
-const pkgVersion = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version
+// CONNECT_VERSION: the number of this fork's own APK (scripts/connect/release.sh), which the in-app
+// updater compares with the fork's releases.
+const pkgVersion = process.env.CONNECT_VERSION || JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version
 const appVersion = process.env.APP_BUILD ? `${pkgVersion}+${process.env.APP_BUILD}` : pkgVersion
 
 export default defineConfig({
