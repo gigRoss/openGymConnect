@@ -31,6 +31,12 @@ export const CARDS = [
     desc: 'Workouts and weigh-ins out, heart rate and scale readings in.',
     syncs: ['Finished workouts and weigh-ins go to Health Connect.', 'Heart rate from your watch fills in each set.', 'Weigh-ins from your smart scale land here.'],
   },
+  // openGym Connect only (lib/allena.js): allena speaks Italian, so does its card.
+  {
+    id: 'allena', cat: 'training', name: 'Allena', icon: 'bike', tint: 'var(--blue)',
+    desc: 'La settimana del coach, bici e palestra, da approvare qui.',
+    syncs: ['La settimana approvata entra nel piano.', 'Allenamenti e pesate tornano ad Allena.'],
+  },
   {
     id: 'hevy', cat: 'training', name: 'Hevy', icon: 'key', tint: 'var(--teal)',
     desc: 'Bring your Hevy history over with a Pro API key.',
@@ -159,6 +165,10 @@ export function cardState(id, ctx) {
       if (mine.some(c => c.status === 'attention')) return { status: 'attention', action: 'manage' }
       return mine.every(c => c.paused) ? { status: 'off', action: 'manage' } : { status: 'connected', action: 'manage' }
     }
+    case 'allena':
+      // The phone talks to allena itself; a browser could not (no CORS there).
+      if (ctx.demo || !ctx.mobile) return null
+      return ctx.allena ? { status: ctx.allena.error ? 'attention' : 'connected', action: 'manage' } : { status: 'off', action: 'connect' }
     case 'webdav': {
       // This device talks to your WebDAV server itself: no openGym server needed (#582).
       if (ctx.demo) return null
